@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Gravity</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .emoji {
+            position: absolute;
+            font-size: 2em;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<script>
+    const emojis = ['😊', '😂', '😍', '😎', '🥳', '😢', '😭', '🤔', '🤩', '🚀'];
+    const gravity = 0.5;
+    const bounceFactor = -0.7;
+    let emojisArray = [];
+
+    document.addEventListener('click', (event) => {
+        const numberOfEmojis = Math.floor(Math.random() * 10) + 5; // Random number between 5 and 14
+        for (let i = 0; i < numberOfEmojis; i++) {
+            createEmoji(event.clientX, event.clientY);
+        }
+    });
+
+    function createEmoji(x, y) {
+        const emojiDiv = document.createElement('div');
+        emojiDiv.className = 'emoji';
+        emojiDiv.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        emojiDiv.style.left = `${x}px`;
+        emojiDiv.style.top = `${y}px`;
+        document.body.appendChild(emojiDiv);
+
+        const emojiObject = {
+            element: emojiDiv,
+            x: x,
+            y: y,
+            vy: -Math.random() * 10 - 5, // Initial upward velocity
+            vx: (Math.random() - 0.5) * 10, // Horizontal velocity
+        };
+
+        emojisArray.push(emojiObject);
+    }
+
+    function updateEmojis() {
+        for (const emoji of emojisArray) {
+            emoji.vy += gravity; // Apply gravity
+            emoji.x += emoji.vx;
+            emoji.y += emoji.vy;
+
+            // Check for collision with bottom of the screen
+            if (emoji.y + emoji.element.offsetHeight >= window.innerHeight) {
+                emoji.y = window.innerHeight - emoji.element.offsetHeight;
+                emoji.vy *= bounceFactor; // Reverse and dampen vertical velocity
+            }
+
+            // Check for collision with sides of the screen
+            if (emoji.x <= 0 || emoji.x + emoji.element.offsetWidth >= window.innerWidth) {
+                emoji.vx *= bounceFactor; // Reverse and dampen horizontal velocity
+                if (emoji.x <= 0) emoji.x = 0;
+                if (emoji.x + emoji.element.offsetWidth >= window.innerWidth) emoji.x = window.innerWidth - emoji.element.offsetWidth;
+            }
+
+            emoji.element.style.left = `${emoji.x}px`;
+            emoji.element.style.top = `${emoji.y}px`;
+
+            // Remove emojis that have fallen off the screen
+            if (emoji.y > window.innerHeight + 100) {
+                document.body.removeChild(emoji.element);
+                emojisArray = emojisArray.filter(e => e !== emoji);
+            }
+        }
+    }
+
+    setInterval(updateEmojis, 30);
+</script>
+</body>
+</html>
